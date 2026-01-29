@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+
+# Virtual Environment
+venv/
+env/
+ENV/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Model checkpoints and training outputs
+*.pth
+*.pkl
+training_results/
+plots/
+
+# Data files
+*.csv
+*.brite
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

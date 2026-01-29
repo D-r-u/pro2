@@ -1,0 +1,52 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+
+# Virtual Environment
+venv/
+env/
+ENV/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Model checkpoints
+*.pth
+*.pkl
+
+# Logs - EXCLUDE
+*.log
+
+# CSV files - EXCLUDE (data and training logs)
+*.csv
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Keep images - DO NOT IGNORE
+# Images are explicitly allowed
+!*.png
+!*.jpg
+!*.jpeg
+!*.gif
+!*.svg
+!*.webp
+
+# Keep BRITE files (network topology)
+!*.brite
+
+# Git folder from nested repo
+integrated_resilient_mesh/.git/
