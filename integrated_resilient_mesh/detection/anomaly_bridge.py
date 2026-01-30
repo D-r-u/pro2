@@ -55,7 +55,9 @@ class AnomalyBridge:
         self.detector = self._init_detector(method)
         self.history = []
         self.is_trained = False
-        self.running_means = {}  # Node -> Average RSSI
+        self.is_trained = False
+        self.baseline = {}  # Node -> Average RSSI
+        self.alpha = 0.05   # smoothing factor
         
     def _init_detector(self, method):
         """Initialize the appropriate detection model."""
@@ -136,13 +138,16 @@ class AnomalyBridge:
         expected = {}
         for node in current_measurements:
             obs = current_measurements[node]
-            if node not in self.running_means:
-                self.running_means[node] = obs
+            if node not in self.baseline:
+                self.baseline[node] = obs
             else:
-                # Update running mean: 90% history, 10% current
-                self.running_means[node] = 0.9 * self.running_means[node] + 0.1 * obs
+                # Exponential moving average
+                self.baseline[node] = (
+                    (1 - self.alpha) * self.baseline[node] +
+                    self.alpha * obs
+                )
             
-            expected[node] = self.running_means[node]
+            expected[node] = self.baseline[node]
         
         # Detect anomalies
         anomaly_scores = self.detect(current_measurements, expected)

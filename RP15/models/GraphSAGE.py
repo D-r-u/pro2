@@ -11,50 +11,14 @@ from torch.optim.lr_scheduler import StepLR
 from config import device
 import pandas as pd
 TARGET_UPDATE = 5_000
-EPS_DECAY = 3_000  # larger means slower decay
+EPS_DECAY = 1500  # Feedback #2: Reduce exploration earlier
 EPS_START = .95
 BATCH_SIZE = 256
-EPS_END = 0.001
+EPS_END = 0.0005
 GAMMA = 0.99
 from torch_geometric.nn import GATConv, global_mean_pool
 
-class GraphSAGEPolicy(nn.Module):
-    def __init__(self, num_nodes, out_dim, node_feat_dim=4):
-        super().__init__()
-
-        h1 = num_nodes // 3
-        h2 = num_nodes // 2
-
-        self.conv1 = GATConv(node_feat_dim, h1, heads=4, edge_dim=1)
-        # Second layer averages heads (concat=False) to maintain h2 dimension for FC layer
-        self.conv2 = GATConv(h1 * 4, h2, heads=4, concat=False, edge_dim=1)
-
-        self.fc1 = nn.Linear(h2, num_nodes)
-        self.fc2 = nn.Linear(num_nodes, out_dim)
-
-        self.num_nodes = num_nodes
-
-    def forward(self, state):
-        loader, mask = state
-
-        for batch in loader:
-            # GATConv requires x, edge_index, and edge_attr
-            x = self.conv1(batch.x, batch.edge_index, batch.edge_attr)
-            x = torch.selu(x)
-            x = self.conv2(x, batch.edge_index, batch.edge_attr)
-            x = torch.selu(x)
-            
-            # Global pooling to get graph-level representation
-            x = global_mean_pool(x, batch.batch)
-            
-        # x = torch.stack(x.split(self.num_nodes)).contiguous()
-        # x = x.view(x.size(0), -1)
-        
-        x = torch.selu(self.fc1(x))
-        x = self.fc2(x)
-
-        x[~mask] = float('-inf')   # action masking (unchanged)
-        return x
+# GraphSAGEPolicy removed in favor of integrated_resilient_mesh.models.graphsage_enhanced.EnhancedGraphSAGEPolicy
 
 
 recorder = [0, 0]

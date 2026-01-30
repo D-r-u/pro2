@@ -157,6 +157,21 @@ class ResilientMeshEnv(GraphEnv):
                 # but basically kills the reward signal for that step.
                 reward *= (0.05 + 0.95 * pdr)
         
+        # Feedback #3: Low-Anomaly Reward Bonus
+        # Reward the agent for choosing nodes that are behaving normally (clean spectrum)
+        current_obs = self.digital_twin.get_node_observations()
+        # Use current baseline from bridge
+        baseline_expectation = {n: self.anomaly_bridge.baseline.get(n, -50) for n in current_obs}
+        
+        anomaly_scores = self.anomaly_bridge.detect(
+            current_obs,
+            baseline_expectation
+        )
+        
+        score = anomaly_scores.get(self.current_node, 0.0)
+        if reward is not None:
+             reward += 0.2 * (1.0 - score)
+        
         info['pdr'] = pdr
         
         # Conflict #5: Force recompute features to ensure consistency
