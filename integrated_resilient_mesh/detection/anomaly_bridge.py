@@ -55,7 +55,6 @@ class AnomalyBridge:
         self.detector = self._init_detector(method)
         self.history = []
         self.is_trained = False
-        self.is_trained = False
         self.baseline = {}  # Node -> Average RSSI
         self.alpha = 0.05   # smoothing factor
         

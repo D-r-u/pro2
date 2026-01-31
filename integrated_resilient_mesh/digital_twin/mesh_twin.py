@@ -145,7 +145,7 @@ class MeshNetworkTwin:
             return 0.0
             
         pos = np.array(self.node_positions[node_id])
-        total_interference = 0.0
+        total_interference = -100.0 # Start at noise floor (dBm)
         
         for jammer in self.active_jammers:
             j_pos = np.array(jammer['pos'])
@@ -153,7 +153,11 @@ class MeshNetworkTwin:
             # Interference = Power - 20*log10(dist) - simplified path loss
             # Convert dBm to linear for summation if needed, but here we'll 
             # just take the max or use a simplified sum
-            interference = jammer['power'] - 20 * np.log10(max(dist, 1))
+            interference = (
+                jammer['power'] 
+                - 20 * np.log10(max(dist, 1)) 
+                - 60  # path loss offset for realistic range
+            )
             total_interference = max(total_interference, interference)
             
         return total_interference
@@ -171,7 +175,7 @@ class MeshNetworkTwin:
         # If max_int is -100dBm (noise floor), PDR = 1.0
         # If max_int is -40dBm (heavy jamming), PDR = 0.0
         # Center at -70dBm
-        k = 0.5
+        k = 0.15
         pdr = 1.0 / (1.0 + np.exp(k * (max_int + 70)))
         return float(pdr)
 

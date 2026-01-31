@@ -246,21 +246,29 @@ def train_resilient_routing(num_episodes=DEFAULT_NUM_EPISODES, save_path="traini
             'episode': i_episode,
             'reward': total_reward,
             'jammed': jamming_active,
+            'jammed': jamming_active,
             'steps': t,
-            'avg_pdr': float(avg_pdr)
+            'avg_pdr': float(avg_pdr),
+            'success': (env.path[-1] == env.target) if len(env.path) > 0 else False
         })
                 
         # Target Update
         if i_episode % 10 == 0:
             agent.target_net.load_state_dict(agent.policy_net.state_dict())
             
-        if i_episode % 100 == 0:
-            logger.info(f"Episode {i_episode} | Reward: {total_reward:.2f} | Jamming: {env.jammer_active}")
+            # Save metrics periodically
+            metrics_df = pd.DataFrame(episode_metrics)
+            metrics_path = os.path.join(save_path, "episode_metrics.csv")
+            metrics_df.to_csv(metrics_path, index=False)
+            
+        if i_episode % 1 == 0: # Log every episode for debugging
+            last_metric = episode_metrics[-1]
+            logger.info(f"Episode {i_episode} | Reward: {total_reward:.2f} | PDR: {last_metric['avg_pdr']:.4f} | Success: {last_metric['success']} | Jamming: {env.jammer_active}")
 
     logger.info("Training Complete.")
     
     # Save metrics for visualization
-    import pandas as pd
+    # import pandas as pd # Removed to use global pd
     metrics_df = pd.DataFrame(episode_metrics)
     metrics_path = os.path.join(save_path, "episode_metrics.csv")
     metrics_df.to_csv(metrics_path, index=False)

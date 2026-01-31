@@ -174,11 +174,14 @@ class ResilientMeshEnv(GraphEnv):
         
         info['pdr'] = pdr
         
-        # Conflict #5: Force recompute features to ensure consistency
-        node_data = self.compute_node_features()
-        obs.x = node_data
         
-        # Ensure edge attributes are updated in the observation
+        # Conflict #5: Force recompute features to ensure consistency
+        # REMOVED: super().step(action) calls overridden compute_node_features() implicitly.
+        # Calling it again here causes double-updates to the anomaly baseline.
+        # node_data = self.compute_node_features()
+        # obs.x = node_data
+        
+        # Ensure edge attributes are added (GraphEnv doesn't include them by default)
         _, edge_weights = self.get_edge_list()
         obs.edge_attr = edge_weights
         
